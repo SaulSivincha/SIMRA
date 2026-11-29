@@ -35,6 +35,11 @@ int main() {
   CHECK(heavy.createRobot()->stepMs() == 500);
   CHECK(light.createChargingStation()->compatible(*light.createRobot()));
   CHECK(!light.createChargingStation()->compatible(*heavy.createRobot()));
+  const EquipmentFactory &lightFamily = equipmentFactory(RobotKind::Light);
+  const EquipmentFactory &heavyFamily = equipmentFactory(RobotKind::Heavy);
+  CHECK(lightFamily.createChargingStation()->compatible(*lightFamily.createRobot()));
+  CHECK(heavyFamily.createChargingStation()->compatible(*heavyFamily.createRobot()));
+  CHECK(!heavyFamily.createChargingStation()->compatible(*lightFamily.createRobot()));
   DeliveryOrderCreator delivery;
   RestockOrderCreator restock;
   CHECK(delivery.create("O1", "K1", "D1", 1)->kind() == OrderKind::Delivery);
@@ -42,6 +47,12 @@ int main() {
   BasicScenarioBuilder builder;
   ScenarioDirector director;
   auto scenario = director.construct(builder, "test");
+  IndustrialScenarioBuilder industrialBuilder;
+  auto industrialScenario = director.construct(industrialBuilder, "industrial");
+  CHECK(industrialScenario.robots.size() == scenario.robots.size() + 1);
+  CHECK(industrialScenario.stations.size() == scenario.stations.size() + 1);
+  CHECK(industrialScenario.robots.back().kind == RobotKind::Heavy);
+  CHECK(industrialScenario.stations.back().kind == Terrain::ChargeHeavy);
   auto plan = planTask(scenario, LightRobot{}, {0, 0}, {2, 2}, {13, 2});
   CHECK(plan);
   CHECK(distance(plan->stops.pickup, {2, 2}) == 1);
@@ -52,6 +63,8 @@ int main() {
   auto clone = scenario.clone();
   clone->robots[0].battery = 20;
   CHECK(scenario.robots[0].battery == 100);
+  clone->cargo.push_back({"K_EXTRA", 2, "S01"});
+  CHECK(scenario.cargo.size() + 1 == clone->cargo.size());
   auto edited = scenario;
   ScenarioEditor::place(edited, {1, 1}, EditorTool::Shelf);
   auto shelfId = edited.shelves.back().id;

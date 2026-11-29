@@ -57,6 +57,7 @@ void applyTheme(QWidget &root) {
     QTabBar::tab:focus { border-color: #A6C8FF; }
     QSplitter::handle { background: %2; }
     QScrollArea { border: 0; background: %3; }
+    QWidget#patternContent { background: %3; }
     QWidget#fleetList { background: %3; }
     QProgressBar { border: 0; border-radius: 3px; background: #373D47; }
     QProgressBar::chunk { background: #78A9FF; border-radius: 3px; }

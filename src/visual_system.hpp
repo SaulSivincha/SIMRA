@@ -44,7 +44,7 @@ inline constexpr std::array scenarios{
                          "Cola segura, hilos independientes y encapsulación",
                          "Observa cómo dos robots toman pedidos del mismo buffer."},
     ScenarioPresentation{"mixed", "Herencia y polimorfismo", "types",
-                         "Herencia, polimorfismo y familias de productos",
+                         "Herencia, polimorfismo y Abstract Factory",
                          "Compara la asignación de cargas de 5 y 25 kg."},
     ScenarioPresentation{"congestion", "Mutex: pasillo compartido", "mutex",
                          "Exclusión mutua, reservas y ciclos de espera",

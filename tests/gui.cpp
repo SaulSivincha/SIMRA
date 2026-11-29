@@ -52,9 +52,17 @@ int main(int argc, char **argv) {
   CHECK(!window.findChild<QLabel *>("demonstrationGuide"));
   CHECK(!window.findChild<QLabel *>("conceptMoment"));
   auto *panels = window.findChild<QTabWidget *>();
-  CHECK(panels && panels->count() == 2);
+  CHECK(panels && panels->count() == 3);
   CHECK(panels->tabText(0) == "Robots");
   CHECK(panels->tabText(1) == "Estadísticas");
+  CHECK(panels->tabText(2) == "Patrones");
+  for (const auto *name : {"patternFactoryMethod", "patternSingleton",
+                           "patternBuilder", "patternAbstractFactory",
+                           "patternPrototype"})
+    CHECK(window.findChild<QLabel *>(name));
+  panels->setCurrentIndex(2);
+  CHECK(window.findChild<QWidget *>("patternGuide")->isVisible());
+  panels->setCurrentIndex(0);
   CHECK(window.findChild<QWidget *>("technicalStats"));
   CHECK(QTest::qWaitFor([&] {
     int routes = 0;

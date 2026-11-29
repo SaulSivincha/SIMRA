@@ -24,6 +24,7 @@ class MainWindow final : public QMainWindow {
   QTabWidget *rightTabs_{};
   QStackedWidget *pages_{};
   QWidget *workspace_{};
+  QWidget *patterns_{};
   ScenarioHub *hub_{};
   QPushButton *start_{}, *pause_{};
   int scenarioIndex_{};
@@ -39,5 +40,6 @@ public:
   explicit MainWindow(QWidget *parent = nullptr);
   bool startDemo(int scenario = 0);
   void showStatistics();
+  void showPatterns();
 };
 } // namespace simra

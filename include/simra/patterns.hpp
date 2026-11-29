@@ -26,6 +26,7 @@ public:
     return std::make_unique<IndustrialChargingStation>();
   }
 };
+const EquipmentFactory &equipmentFactory(RobotKind kind);
 class OrderCreator {
 public:
   virtual ~OrderCreator() = default;

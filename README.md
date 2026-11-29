@@ -24,6 +24,8 @@ En algunos escritorios KDE, la captura sin pantalla requiere `QT_QPA_PLATFORMTHE
 3. Observa el desplazamiento, la ruta discontinua, la caja amarilla y la batería de cada robot. La explicación sobre el mapa indica el concepto del escenario.
 4. Usa **Pausar/Reanudar** para examinar un estado. Vuelve a **Escenarios** para elegir otra demostración.
 
+La pestaña **Patrones** muestra el propósito y la ubicación en el código de los cinco patrones creacionales estudiados en el curso.
+
 
 ## Estructura
 
@@ -42,4 +44,4 @@ P0 tiene núcleo funcional: dos tipos de robot, hilos reales, entrega y reposici
 
 ## Capturas
 
-[Inicio](docs/screenshot-home.png) · [Simulación](docs/screenshot-simulation.png) · [Estadísticas](docs/screenshot-statistics.png)
+[Inicio](docs/screenshot-home.png) · [Simulación](docs/screenshot-simulation.png) · [Estadísticas](docs/screenshot-statistics.png) · [Patrones](docs/screenshot-patterns.png)

@@ -1,6 +1,13 @@
 #include "simra/patterns.hpp"
 #include <algorithm>
 namespace simra {
+const EquipmentFactory &equipmentFactory(RobotKind kind) {
+  static const LightEquipmentFactory light;
+  static const IndustrialEquipmentFactory industrial;
+  return kind == RobotKind::Light
+             ? static_cast<const EquipmentFactory &>(light)
+             : static_cast<const EquipmentFactory &>(industrial);
+}
 std::unique_ptr<Order> OrderCreator::create(std::string id, std::string cargo,
                                             std::string destination,
                                             int priority) const {
@@ -55,9 +62,8 @@ void IndustrialScenarioBuilder::reset(std::string name) {
   scenario_.name = std::move(name);
 }
 void IndustrialScenarioBuilder::layout() {
-  BasicScenarioBuilder b;
   ScenarioDirector d;
-  scenario_ = d.construct(b, scenario_.name);
+  scenario_ = d.construct(base_, scenario_.name);
   scenario_.stations.push_back({"C02", Terrain::ChargeHeavy, {12, 0}});
 }
 void IndustrialScenarioBuilder::equipment() {

@@ -2,11 +2,14 @@
 #include "simra/demo_program.hpp"
 #include "simra/scenario_hub.hpp"
 #include "visual_system.hpp"
+#include <QCoreApplication>
+#include <QFileInfo>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QTabWidget>
@@ -15,9 +18,14 @@
 
 namespace simra {
 static Scenario readPreset(int index) {
-  const auto path = QString(SIMRA_SOURCE_DIR) + "/scenarios/" +
-                    visual::scenarios.at(index).id + ".json";
-  return loadScenario(path.toStdString());
+  const auto file = QString("/scenarios/") + visual::scenarios.at(index).id + ".json";
+  const auto appDir = QCoreApplication::applicationDirPath();
+  for (const auto &base : {appDir, appDir + "/..", QString(SIMRA_SOURCE_DIR)}) {
+    const auto path = base + file;
+    if (QFileInfo::exists(path))
+      return loadScenario(path.toStdString());
+  }
+  return loadScenario((appDir + file).toStdString());
 }
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
@@ -114,6 +122,55 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   metrics_ = new StatisticsPanel;
   metrics_->setObjectName("technicalStats");
   right->addTab(metrics_, visual::icon("stats"), "Estadísticas");
+  auto *patternScroll = new QScrollArea;
+  patterns_ = patternScroll;
+  patternScroll->setObjectName("patternGuide");
+  patternScroll->setWidgetResizable(true);
+  auto *patternContent = new QWidget;
+  patternContent->setObjectName("patternContent");
+  auto *patternLayout = new QVBoxLayout(patternContent);
+  patternLayout->setContentsMargins(12, 12, 12, 12);
+  patternLayout->setSpacing(10);
+  auto *patternIntro = visual::label(
+      "Cinco patrones creacionales vistos en Tecnología de Objetos. "
+      "Cada uno resuelve una decisión concreta del simulador.", "muted");
+  patternIntro->setWordWrap(true);
+  patternLayout->addWidget(patternIntro);
+  const auto addPattern = [&](const char *name, const char *title,
+                              const char *purpose, const char *evidence) {
+    auto *card = visual::panel();
+    auto *body = new QVBoxLayout(card);
+    body->setContentsMargins(11, 9, 11, 9);
+    body->setSpacing(4);
+    auto *heading = visual::label(title, "section");
+    heading->setObjectName(name);
+    body->addWidget(heading);
+    for (const auto *line : {purpose, evidence}) {
+      auto *detail = visual::label(line, "caption");
+      detail->setWordWrap(true);
+      detail->setTextInteractionFlags(Qt::TextSelectableByMouse);
+      body->addWidget(detail);
+    }
+    patternLayout->addWidget(card);
+  };
+  addPattern("patternFactoryMethod", "Factory Method",
+             "Problema: crear pedidos de entrega o reposición con una operación común.",
+             "Código: OrderCreator::create delega la creación a make().");
+  addPattern("patternSingleton", "Singleton",
+             "Problema: centralizar el registro de eventos de los hilos.",
+             "Código: SimulationLogger::instance() da acceso a una instancia única.");
+  addPattern("patternBuilder", "Builder",
+             "Problema: construir escenarios por etapas y validar el resultado.",
+             "Código: ScenarioDirector coordina ScenarioBuilder::layout y equipment.");
+  addPattern("patternAbstractFactory", "Abstract Factory",
+             "Problema: crear robots y cargadores de familias compatibles.",
+             "Código: EquipmentFactory produce ambos objetos; WarehouseState usa su interfaz.");
+  addPattern("patternPrototype", "Prototype",
+             "Problema: duplicar una configuración sin compartir su estado editable.",
+             "Código: Scenario::clone() prepara una copia para cada ejecución.");
+  patternLayout->addStretch();
+  patternScroll->setWidget(patternContent);
+  right->addTab(patternScroll, "Patrones");
   right->setMinimumWidth(285);
   split->setChildrenCollapsible(false);
   split->setStretchFactor(0, 1);
@@ -158,7 +215,8 @@ void MainWindow::startSimulation() {
   try {
     scenario_.validate();
     view_->resetAnimation();
-    engine_ = std::make_unique<SimulationEngine>(scenario_);
+    auto sessionScenario = scenario_.clone();
+    engine_ = std::make_unique<SimulationEngine>(std::move(*sessionScenario));
     loadDemoOrders(engine_->state(), scenario_.name);
     engine_->state().setSpeedPercent(demoSpeedPercent);
     engine_->start(false);
@@ -197,6 +255,7 @@ bool MainWindow::startDemo(int scenario) {
   return bool(engine_);
 }
 void MainWindow::showStatistics() { rightTabs_->setCurrentWidget(metrics_); }
+void MainWindow::showPatterns() { rightTabs_->setCurrentWidget(patterns_); }
 void MainWindow::refresh() {
   if (!engine_)
     return;

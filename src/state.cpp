@@ -14,14 +14,14 @@ WarehouseState::WarehouseState(Scenario scenario)
   for (auto &s : scenario_.stations) {
     terrain_.at(s.position) = s.kind;
     if (s.kind == Terrain::ChargeLight)
-      chargers_[s.id] = LightEquipmentFactory().createChargingStation();
+      chargers_[s.id] =
+          equipmentFactory(RobotKind::Light).createChargingStation();
     else if (s.kind == Terrain::ChargeHeavy)
-      chargers_[s.id] = IndustrialEquipmentFactory().createChargingStation();
+      chargers_[s.id] =
+          equipmentFactory(RobotKind::Heavy).createChargingStation();
   }
   for (auto &r : scenario_.robots) {
-    std::unique_ptr<Robot> type =
-        r.kind == RobotKind::Light ? LightEquipmentFactory().createRobot()
-                                   : IndustrialEquipmentFactory().createRobot();
+    std::unique_ptr<Robot> type = equipmentFactory(r.kind).createRobot();
     RobotView view{r.id,
                    "",
                    "",

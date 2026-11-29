@@ -8,9 +8,9 @@ cmake --build build -j4
 ctest --test-dir build --output-on-failure
 ```
 
-Resultado observado en Release: 3/3 pruebas aprobadas. `simra_tests` cubre Position, Matrix, BFS, compatibilidad de familias, Factory Method, Builder, Prototype, clon independiente, asignación concurrente, cola, logger multihilo, JSON roundtrip y validación de los cuatro escenarios. `simra_integration` coordina dos movimientos a una celda, verifica reserva exclusiva y liberación de cargador y recepción, pausa sin avance, entrega y reposición concurrentes con custodia final y generación automática real.
+Resultado observado en Release: 3/3 pruebas aprobadas. `simra_tests` cubre Position, Matrix, BFS, compatibilidad de familias a través de `EquipmentFactory`, Factory Method, Builder básico e industrial, Prototype con copia independiente, asignación concurrente, cola, logger multihilo, JSON roundtrip y validación de los cuatro escenarios. `simra_integration` coordina dos movimientos a una celda, verifica reserva exclusiva y liberación de cargador y recepción, pausa sin avance, entrega y reposición concurrentes con custodia final y generación automática real.
 
-`simra_gui` abre la ventana a 1280 × 720 con Qt en modo sin pantalla. Entra al editor, coloca y borra un obstáculo, comprueba el inspector, inicia la sesión, verifica dos IDs de hilo distintos, pausa, reanuda y detiene.
+`simra_gui` abre la ventana a 1280 × 720 con Qt en modo sin pantalla. Comprueba el selector de cuatro demostraciones, sus vistas previas y la ausencia de controles de edición en la interfaz. Inicia una sesión, verifica rutas y desplazamiento animado, pausa, reanuda, espera a que termine, reinicia y vuelve al selector. También comprueba la presencia del panel técnico, la pestaña de los cinco patrones y los símbolos del mapa.
 
 ASan/UBSan:
 
