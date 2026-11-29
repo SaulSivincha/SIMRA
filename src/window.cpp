@@ -133,7 +133,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   patternLayout->setSpacing(10);
   auto *patternIntro = visual::label(
       "Cinco patrones creacionales vistos en Tecnología de Objetos. "
-      "Cada uno resuelve una decisión concreta del simulador.", "muted");
+      "Sus usos están en la simulación, la comparación y las pruebas.", "muted");
   patternIntro->setWordWrap(true);
   patternLayout->addWidget(patternIntro);
   const auto addPattern = [&](const char *name, const char *title,
@@ -161,13 +161,13 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
              "Código: SimulationLogger::instance() da acceso a una instancia única.");
   addPattern("patternBuilder", "Builder",
              "Problema: construir escenarios por etapas y validar el resultado.",
-             "Código: ScenarioDirector coordina ScenarioBuilder::layout y equipment.");
+             "Código: ScenarioDirector prepara escenarios para pruebas e integración.");
   addPattern("patternAbstractFactory", "Abstract Factory",
              "Problema: crear robots y cargadores de familias compatibles.",
              "Código: EquipmentFactory produce ambos objetos; WarehouseState usa su interfaz.");
   addPattern("patternPrototype", "Prototype",
-             "Problema: duplicar una configuración sin compartir su estado editable.",
-             "Código: Scenario::clone() prepara una copia para cada ejecución.");
+             "Problema: derivar una variante independiente para comparar flotas.",
+             "Código: simra_compare usa Scenario::clone() antes de añadir otro robot.");
   patternLayout->addStretch();
   patternScroll->setWidget(patternContent);
   right->addTab(patternScroll, "Patrones");
@@ -215,8 +215,7 @@ void MainWindow::startSimulation() {
   try {
     scenario_.validate();
     view_->resetAnimation();
-    auto sessionScenario = scenario_.clone();
-    engine_ = std::make_unique<SimulationEngine>(std::move(*sessionScenario));
+    engine_ = std::make_unique<SimulationEngine>(scenario_);
     loadDemoOrders(engine_->state(), scenario_.name);
     engine_->state().setSpeedPercent(demoSpeedPercent);
     engine_->start(false);

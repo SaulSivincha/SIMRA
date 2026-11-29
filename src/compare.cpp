@@ -25,10 +25,10 @@ int main(int argc, char **argv) {
     if (argc != 2 && !json)
       throw std::invalid_argument("usage: simra_compare [--json] basic.json");
     auto two = loadScenario(argv[json ? 2 : 1]);
-    auto three = two;
-    three.robots.push_back({"R03", RobotKind::Light, {0, 4}, 100});
-    three.validate();
-    auto a = run(two), b = run(three);
+    auto three = two.clone();
+    three->robots.push_back({"R03", RobotKind::Light, {0, 4}, 100});
+    three->validate();
+    auto a = run(two), b = run(std::move(*three));
     if (json) {
       auto entry = [](int robots, const Metrics &m) {
         return QJsonObject{
